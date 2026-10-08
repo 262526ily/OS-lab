@@ -12,3 +12,31 @@
  *  2. entry.S 里的陷阱向量标号前加 .balign 4(mtvec 要求 4 字节对齐,
  *     不满足时写入会被硬件静默丢弃)。
  */
+#include "course_sid.h"
+void consputc(const char c);
+void consoleinit();
+void printf(const char *fmt, ...);
+int chk = 0;
+void banner(int protocol,long course_id){
+    switch (protocol)
+    {
+    case 0:
+        printf("%d %x\n",course_id,(course_id%97));
+        break;
+    case 1:
+        printf("%d %x\n",course_id,(course_id%97));
+        break;
+    case 2:
+        printf("%d %x\n",course_id,(course_id%97));
+        printf("chk=%d\n",chk);
+        break;
+    default:
+        break;
+    }
+}
+
+ int main(){
+    consoleinit();
+    banner(LAB1_BANNER_PROTOCOL,COURSE_SID);
+
+ }

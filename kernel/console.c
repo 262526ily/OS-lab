@@ -12,3 +12,29 @@
  *  2. entry.S 里的陷阱向量标号前加 .balign 4(mtvec 要求 4 字节对齐,
  *     不满足时写入会被硬件静默丢弃)。
  */
+#include "types.h"
+#include "course_sid.h"
+extern int chk;
+void uartputc_sync(const char c);
+
+ void consoleinit(){
+    //空实现
+ }
+
+ void consputc(const char c){
+    uartputc_sync(c);
+    if(LAB1_BANNER_PROTOCOL == 1) {uartputc_sync('.');}
+    if(LAB1_BANNER_PROTOCOL == 2) {chk += (unsigned int) c;}
+ }
+
+ void uartputc_sync(char c){
+    //线路状态寄存器
+    uchar *LSR = (uchar *)0x10000005;
+    //数据收发寄存器
+    char *THR = (char *)0x10000000;
+    
+    //循环查询LSR第五位状态,即空闲状态
+    while ((*LSR & 0x20) == 0){
+    }
+    *THR = c;
+ }

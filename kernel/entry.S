@@ -12,3 +12,22 @@
  *  2. entry.S 里的陷阱向量标号前加 .balign 4(mtvec 要求 4 字节对齐,
  *     不满足时写入会被硬件静默丢弃)。
  */
+.section .text
+.global _entry
+_entry:
+    csrw mie,zero
+    csrr a1,mhartid
+    #主核继续执行,从核等待
+    beqz a1,L1 
+    wfi
+
+#设置sp为栈空间最高地址
+L1:
+    la sp, stack0
+    li a0, 1024*12
+    add sp, sp, a0  
+
+    #进入start()
+    call start
+
+

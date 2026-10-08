@@ -12,3 +12,32 @@
  *  2. entry.S 里的陷阱向量标号前加 .balign 4(mtvec 要求 4 字节对齐,
  *     不满足时写入会被硬件静默丢弃)。
  */
+
+#include "course_sid.h"
+#include "types.h"
+#include "riscv.h"
+
+void main();
+
+__attribute__((aligned(16))) char stack0[1024 * LAB1_STACK_KB]; //12KB的栈
+
+void start() {
+    //设置MPP位为S态,mret后CPU状态变为S态
+    unsigned long x = r_mstatus();
+    x &= ~MSTATUS_MPP_MASK;
+    x |= MSTATUS_MPP_S;
+    w_mstatus(x);
+
+    //设置mepc为main函数地址,mret跳入main()执行
+    w_mepc((uint64) main);
+
+    //配置PMP寄存器
+    w_pmpaddr0(0x3fffffffffffffull); //地址空间 2^54
+    w_pmpcfg0(0xf); //pmpcfg0最低三位分别对应执行,读,写权限
+
+    //设置stap为零,禁止分页
+    w_satp(0);
+
+    //执行mret指令 进入main()
+    asm volatile("mret");
+}
